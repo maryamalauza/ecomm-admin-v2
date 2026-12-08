@@ -4,6 +4,7 @@ import { Modal } from "../../../components/ui/modal";
 import Button from "../../../components/ui/button/Button";
 import Input from "../../../components/form/input/InputField";
 import Label from "../../../components/form/Label";
+import { formatCurrency } from "../../../utils/formatCurrency";
 import { toast } from "react-toastify";
 import axios from "axios";
 
@@ -12,15 +13,20 @@ const BASE_URL = import.meta.env.VITE_SERVER_MODE === 'development' ? import.met
 export default function BalanceInfoCard({id}) {
   const { isOpen, openModal, closeModal } = useModal();
   const [balance, setBalance] = useState({
-      name: "",
-      parent_id: ""
-    })
+    withdraw_number: "",
+    last_balance: 0,
+    last_debit: 0,
+    admin_fee: 0,
+    transfer_eviden: "",
+    total_debit: 0,
+    is_complete: false
+  })
 
   useEffect(() => {
-    if(!balance){
+    if(id){
       getBalance()
     }
-  }, [id, balance])
+  }, [id])
 
   const getBalance = async () => {
     try {
@@ -28,10 +34,7 @@ export default function BalanceInfoCard({id}) {
                   .then(result => {
                     console.log('result', result)
                     if(result.status === 200){
-                      setBalance({
-                        name: result.data.data.name,
-                        parent_id: result.data.data.parent_id,
-                      })
+                      setBalance(result.data.data)
                     }
                   })
 
@@ -40,26 +43,23 @@ export default function BalanceInfoCard({id}) {
     }
   }
 
-  const handleSave = async () => {
-    // Handle save logic here
-    console.log("Saving changes...");
-    try {
-      await axios.patch(`${BASE_URL}/balances/${id}`, balance, {withCredentials: true})
-                  .then(result => {
-                    console.log(result)
-                    if(result.status === 200){
-                      setBalance({
-                        name: result.data.data.name,
-                        parent_id: result.data.data.parent_id
-                      })
-                    }
-                  })
+  // const handleSave = async () => {
+  //   // Handle save logic here
+  //   console.log("Saving changes...");
+  //   try {
+  //     await axios.patch(`${BASE_URL}/balances/${id}`, balance, {withCredentials: true})
+  //                 .then(result => {
+  //                   console.log(result)
+  //                   if(result.status === 200){
+  //                     setBalance(result.data.data)
+  //                   }
+  //                 })
 
-    } catch (error) {
-      toast.error('Error!, Error save balances.' + error)
-    }
-    closeModal();
-  };
+  //   } catch (error) {
+  //     toast.error('Error!, Error save balances.' + error)
+  //   }
+  //   closeModal();
+  // };
   return (
     <div className="p-5 border border-gray-200 rounded-2xl dark:border-gray-800 lg:p-6">
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
@@ -88,11 +88,57 @@ export default function BalanceInfoCard({id}) {
             </div> */}
 
             <div>
-              <p className="mb-2 text-xs leading-normal text-gray-500 dark:text-gray-400">
-                Name
+            <p className="mb-2 text-xs leading-normal text-gray-500 dark:text-gray-400">
+                Nomor Penarikan
               </p>
               <p className="text-sm font-medium text-gray-800 dark:text-white/90">
-                {balance.name}
+                {balance?.withdraw_number || '-'}
+              </p>
+            </div>
+            <div>
+              <p className="mb-2 text-xs leading-normal text-gray-500 dark:text-gray-400">
+                Saldo Terakhir
+              </p>
+              <p className="text-sm font-medium text-gray-800 dark:text-white/90">
+                {formatCurrency(balance?.last_balance, 'IDR')}
+              </p>
+            </div>
+            <div>
+              <p className="mb-2 text-xs leading-normal text-gray-500 dark:text-gray-400">
+                Debit Terakhir
+              </p>
+              <p className="text-sm font-medium text-gray-800 dark:text-white/90">
+                {formatCurrency(balance.last_debit, 'IDR')}
+              </p>
+            </div>
+            <div>
+              <p className="mb-2 text-xs leading-normal text-gray-500 dark:text-gray-400">
+                Biaya Admin
+              </p>
+              <p className="text-sm font-medium text-gray-800 dark:text-white/90">
+                {formatCurrency(balance.admin_fee, 'IDR')}
+              </p>
+            </div>
+            <div>
+              <p className="mb-2 text-xs leading-normal text-gray-500 dark:text-gray-400">
+                Total Debit
+              </p>
+              <p className="text-sm font-medium text-gray-800 dark:text-white/90">
+                {formatCurrency(balance.total_debit, 'IDR')}
+              </p>
+            </div>
+            <div>
+              <p className="mb-2 text-xs leading-normal text-gray-500 dark:text-gray-400">
+                Bukti Transfer
+              </p>
+              <a href={balance.transfer_eviden} target="_blank" rel="noopener noreferrer">{balance.transfer_eviden || '-'}</a>
+            </div>
+            <div>
+              <p className="mb-2 text-xs leading-normal text-gray-500 dark:text-gray-400">
+                Status Penarikan
+              </p>
+              <p className="rounded-xl text-sm font-medium text-gray-800 dark:text-white/90">
+                {balance.is_complete == true? "SELESAI" : "PENDING"}
               </p>
             </div>
 
@@ -116,7 +162,7 @@ export default function BalanceInfoCard({id}) {
           </div>
         </div>
 
-        <button
+        {/* <button
           onClick={openModal}
           className="flex w-full items-center justify-center gap-2 rounded-full border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50 hover:text-gray-800 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/[0.03] dark:hover:text-gray-200 lg:inline-flex lg:w-auto"
         >
@@ -136,7 +182,7 @@ export default function BalanceInfoCard({id}) {
             />
           </svg>
           Edit
-        </button>
+        </button> */}
       </div>
 
       <Modal isOpen={isOpen} onClose={closeModal} className="max-w-[700px] m-4">
